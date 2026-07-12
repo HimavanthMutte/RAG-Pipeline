@@ -20,16 +20,17 @@ async def parse(request: Request):
         filepath = data["filepath"]
         filepath = "../../" + filepath
         doc = fitz.open(filepath)
-        text = ""
+        text = []
         for page in doc:
-            text += page.get_text()
+            text.append(page.get_text())
+        text = "".join(text)
         metadata = doc.metadata
         return {
             "metadata": metadata,
             "pages": len(doc),
             "text": text
         }
-        
+
     except Exception as e:
         return {
             "error": str(e)
