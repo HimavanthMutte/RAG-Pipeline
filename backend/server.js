@@ -3,11 +3,11 @@ const multer = require('multer');
 const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
-
 const app = express();
 app.use(cors());
 
 const fileDetector = require('./utils/fileDetector');
+const pdfParser = require('./utils/pdfParser')
 
 const uploadsDir = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadsDir)) {
@@ -39,11 +39,12 @@ app.post('/upload', upload.single('pdf'), async (req, res) => {
   if (!req.file) {
     return res.status(400).send({ message: 'Please upload a valid PDF file' });
   }
+  const file_path = req.file.path;
   if (req.file.fieldname === "pdf") {
-    const format = await fileDetector(req.file.path)
+    const format = await fileDetector(file_path)
     if (format === "pdf") {
       console.log("PDF file Detected")
-      //call pdf parser
+      const parsedContent = await pdfParser(file_path)
     }
   }
   res.send({ message: 'File uploaded successfully', file: req.file });
