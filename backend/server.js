@@ -7,7 +7,7 @@ const app = express();
 app.use(cors());
 
 const fileDetector = require('./utils/fileDetector');
-const pdfParser = require('./utils/pdfParser')
+const parser = require('./utils/parser')
 
 const uploadsDir = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadsDir)) {
@@ -44,7 +44,15 @@ app.post('/upload', upload.single('pdf'), async (req, res) => {
     const format = await fileDetector(file_path)
     if (format === "pdf") {
       console.log("PDF file Detected")
-      const parsedContent = await pdfParser(file_path)
+      const parsedContent = await parser(file_path, format)
+      console.log(parsedContent)
+    }
+  }
+  else if (req.file.fieldname === "docx") {
+    const format = await fileDetector(file_path)
+    if (format === "docx") {
+      console.log("DOCX file Detected")
+      const parsedContent = await parser(file_path, format)
       console.log(parsedContent)
     }
   }
