@@ -13,17 +13,19 @@ function App() {
 
   const handleUpload = async () => {
     if (!file) {
-      setMessage('Please select a PDF file first.');
+      setMessage('Please select a file first.');
       return;
     }
     
-    if (file.type !== 'application/pdf') {
-      setMessage('Only PDF files are allowed.');
+    const isDocx = file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' || file.name.endsWith('.docx');
+    if (file.type !== 'application/pdf' && !isDocx) {
+      setMessage('Only PDF and DOCX files are allowed.');
       return;
     }
 
     const formData = new FormData();
-    formData.append('pdf', file);
+    const fieldName = file.type === 'application/pdf' ? 'pdf' : 'docx';
+    formData.append(fieldName, file);
 
     try {
       const response = await fetch('http://localhost:5000/upload', {
@@ -43,11 +45,11 @@ function App() {
 
   return (
     <div className="container">
-      <h1>Upload PDF Document</h1>
+      <h1>Upload PDF or DOCX Document</h1>
       <div className="upload-box">
         <input 
           type="file" 
-          accept="application/pdf" 
+          accept="application/pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" 
           onChange={handleFileChange} 
         />
         <button onClick={handleUpload}>Upload</button>

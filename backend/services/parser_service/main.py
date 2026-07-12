@@ -3,6 +3,8 @@ from fastapi import FastAPI, Request
 # pyrefly: ignore [missing-import]
 import fitz
 
+# pyrefly: ignore [missing-import]
+from docx import Document
 
 app = FastAPI()
 
@@ -13,8 +15,8 @@ def health():
         "status": "Parser Service Running"
     }
 
-@app.post("/parse")
-async def parse(request: Request):
+@app.post("/parse-pdf")
+async def parse_pdf(request: Request):
     try:
         data = await request.json()
         filepath = data["filepath"]
@@ -31,6 +33,35 @@ async def parse(request: Request):
             "text": text
         }
 
+    except Exception as e:
+        return {
+            "error": str(e)
+    }
+
+@app.post("/parse-docx")
+async def parse_docx(request: Request):
+    try:
+        data = await request.json()
+        filepath = data["filepath"]
+        filepath = "../../" + filepath
+        doc = Document(filepath)
+        text = []
+        for para in doc.paragraphs:
+            text.append(para.text + "\n")
+        text = "".join(text)
+        metadata = doc.core_properties
+        return {
+            "metadata": {
+            "author": metadata.author,
+            "title": metadata.title,
+            "subject": metadata.subject,
+            "keywords": metadata.keywords,
+            "created": str(metadata.created),
+            "modified": str(metadata.modified),
+            "last_modified_by": metadata.last_modified_by
+            },
+            "text": text
+        }
     except Exception as e:
         return {
             "error": str(e)
