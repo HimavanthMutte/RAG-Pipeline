@@ -1,12 +1,17 @@
-const { PDFParse } = require("pdf-parse");
-const fs = require("fs/promises");
-
 const pdfParser = async (filepath) => {
-    const buffer = await fs.readFile(filepath);
-    const parser = new PDFParse({ data: buffer });
-    const result = await parser.getText();
-    console.log(result.text);
-    return result.text;
-};
+    try {
+        const response = await fetch("http://127.0.0.1:8000/parse", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ filepath })
+        });
+        const parsedContent = await response.json()
+        return parsedContent
+    } catch (err) {
+        console.error(err);
+    }
+}
 
-module.exports = pdfParser;
+module.exports = pdfParser

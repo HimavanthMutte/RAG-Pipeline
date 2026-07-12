@@ -45,6 +45,7 @@ app.post('/upload', upload.single('pdf'), async (req, res) => {
     if (format === "pdf") {
       console.log("PDF file Detected")
       const parsedContent = await pdfParser(file_path)
+      console.log(parsedContent)
     }
   }
   res.send({ message: 'File uploaded successfully', file: req.file });
