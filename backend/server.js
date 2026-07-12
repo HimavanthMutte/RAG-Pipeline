@@ -27,17 +27,20 @@ const storage = multer.diskStorage({
 const upload = multer({
   storage: storage,
   fileFilter: (req, file, cb) => {
-    if (file.mimetype === 'application/pdf') {
+    if (file.mimetype === 'application/pdf' || file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' || file.originalname.endsWith('.docx')) {
       cb(null, true);
     } else {
-      cb(new Error('Only PDF files are allowed!'), false);
+      cb(new Error('Only PDF and DOCX files are allowed!'), false);
     }
   }
 });
 
-app.post('/upload', upload.single('pdf'), async (req, res) => {
+app.post('/upload', upload.any(), async (req, res) => {
+  if (req.files && req.files.length > 0) {
+    req.file = req.files[0];
+  }
   if (!req.file) {
-    return res.status(400).send({ message: 'Please upload a valid PDF file' });
+    return res.status(400).send({ message: 'Please upload a valid file' });
   }
   const file_path = req.file.path;
   if (req.file.fieldname === "pdf") {

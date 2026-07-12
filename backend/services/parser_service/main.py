@@ -43,6 +43,7 @@ async def parse_docx(request: Request):
     try:
         data = await request.json()
         filepath = data["filepath"]
+        filepath = "../../" + filepath
         doc = Document(filepath)
         text = []
         for para in doc.paragraphs:
