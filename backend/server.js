@@ -7,6 +7,8 @@ const fs = require('fs');
 const app = express();
 app.use(cors());
 
+const fileDetector = require('./utils/fileDetector');
+
 const uploadsDir = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir);
@@ -22,7 +24,7 @@ const storage = multer.diskStorage({
   }
 });
 
-const upload = multer({ 
+const upload = multer({
   storage: storage,
   fileFilter: (req, file, cb) => {
     if (file.mimetype === 'application/pdf') {
@@ -33,9 +35,16 @@ const upload = multer({
   }
 });
 
-app.post('/upload', upload.single('pdf'), (req, res) => {
+app.post('/upload', upload.single('pdf'), async (req, res) => {
   if (!req.file) {
     return res.status(400).send({ message: 'Please upload a valid PDF file' });
+  }
+  if (req.file.fieldname === "pdf") {
+    const format = await fileDetector(req.file.path)
+    if (format === "pdf") {
+      console.log("PDF file Detected")
+      //call pdf parser
+    }
   }
   res.send({ message: 'File uploaded successfully', file: req.file });
 });
